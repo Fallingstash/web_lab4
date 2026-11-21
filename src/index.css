@@ -1,0 +1,47 @@
+:root {
+    --bg-main: #1B1A17;
+    --bg-card: #1F1E1B;
+    --color-primary: #FF9303;
+    --color-secondary: #A35709;
+    --text-main: #F0E3CA;
+    --text-muted: #8B8578;
+    --space-2: 0.5rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --radius: 8px;
+}
+
+:root[data-theme="light"] {
+    /* СВЕТЛАЯ ТЕМА */
+    --bg-main: #F4F4F7;
+    --bg-card: #FFFFFF;
+    --color-primary: #fea43c; /* Темнее оранжевый для контраста */
+    --color-secondary: #F59E0B;
+    --text-main: #1B1A17;
+    --text-muted: #5B5B66;
+    --border: #ddd;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    margin: 0;
+    padding: 0;
+}
+
+h1 { color: var(--color-primary); text-align: center; margin-top: 0; }
+
+button {
+    background-color: var(--color-primary);
+    border: none;
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-4);
+    cursor: pointer;
+    font-weight: bold;
+    color: #1B1A17;
+}

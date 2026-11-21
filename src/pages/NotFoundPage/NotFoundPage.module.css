@@ -1,0 +1,14 @@
+.notFound {
+  text-align: center;
+  margin-top: 50px;
+}
+
+.code {
+  font-size: 3rem;
+  color: var(--color-primary);
+}
+
+.homeLink {
+  color: var(--color-primary);
+  text-decoration: underline;
+}

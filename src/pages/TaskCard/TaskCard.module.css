@@ -1,0 +1,78 @@
+.backLink {
+  color: var(--color-primary);
+}
+
+.taskDetails {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.titleInput {
+  font-size: 1.5rem;
+  font-weight: bold;
+  background: transparent;
+  border: none;
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-secondary);
+}
+
+.descriptionInput {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid #333;
+  padding: 10px;
+  border-radius: 8px;
+  min-height: 80px;
+}
+
+.subtasks {
+  padding: 0;
+  list-style: none;
+}
+
+.subtask {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.subtaskTitle {
+  flex: 1;
+}
+
+.done {
+  text-decoration: line-through;
+}
+
+.removeSubtaskButton {
+  background: transparent;
+  color: red;
+  border: none;
+  padding: 0 10px;
+}
+
+.removeSubtaskButton:hover {
+  background-color: #ffaa33;
+}
+
+.addForm {
+  display: flex;
+  gap: var(--space-2);
+  padding-right: 12.2px;
+}
+
+.addForm input {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--color-secondary);
+  color: var(--text-main);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+}
+
+.addForm button:hover {
+  background-color: #ffaa33;
+}
