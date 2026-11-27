@@ -21,8 +21,8 @@ function Layout() {
 
 
   return (
-    <div className="app-layout">
-      <aside className="sidebar">
+    <div className={styles.appLayout}>
+      <aside className={styles.sidebar}>
         <button onClick={toggleTheme} style={{ marginBottom: '20px', width: '100%' }}>
           {theme === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема'}
         </button>
@@ -38,8 +38,8 @@ function Layout() {
         </ul>
       </aside>
 
-      <main className="main-content">
-        <div className="content-wrapper">
+      <main className={styles.mainContent}>
+        <div className={styles.contentWrapper}>
           <Outlet />
         </div>
       </main>
