@@ -3,13 +3,17 @@ import { useTheme } from '../../state/ThemeContext';
 import { useTodos } from '../../state/TodoContext';
 import styles from './Layout.module.css';
 import { useGetListsQuery } from '../../api/apiSlice'; // Импортируем хук
+import Notifications from '../../components/Notifications/Notifications';
 import HistoryControls from '../../components/HistoryControls/HistoryControls';
+import { useHotkeys } from '../../hooks/useHotKeys';
 
 
 function Layout() {
   const { data: lists = [], isLoading, isError, refetch } = useGetListsQuery();
 
   const { theme, toggleTheme } = useTheme();
+  useHotkeys(); 
+
 
   if (isLoading) return <div style={{ padding: '20px' }}>Загрузка списков...</div>;
 
@@ -40,6 +44,7 @@ function Layout() {
         </ul>
       </aside>
 
+      <Notifications></Notifications>
       <main className={styles.mainContent}>
         <div className={styles.contentWrapper}>
           <Outlet />

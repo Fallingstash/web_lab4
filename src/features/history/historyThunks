@@ -2,20 +2,24 @@ import { apiSlice } from '../../api/apiSlice';
 import { commandAdded, undone, redone } from './historySlice';
 import { notificationAdded } from '../ui/uiSlice';
 
-// 1. Выполнение новой команды
 export const executeCommand = (command) => async (dispatch) => {
   try {
-    // Отправляем прямой запрос на сервер и ждем ответа
     await dispatch(
       apiSlice.endpoints[command.do.endpoint].initiate(command.do.arg, { forceRefetch: true })
     ).unwrap();
     
-    // Если сервер ответил "ОК", добавляем в историю
+    // Добавляем в историю
     dispatch(commandAdded(command));
+
+    // Показываем уведомление, если команда его требует
+    if (command.successMessage) {
+      dispatch(notificationAdded(command.successMessage, { type: command.notificationType || 'info' }));
+    }
   } catch (error) {
     dispatch(notificationAdded('Не удалось выполнить операцию', { type: 'error' }));
   }
 };
+
 
 // 2. Отмена последней команды
 export const undoCommand = () => async (dispatch, getState) => {

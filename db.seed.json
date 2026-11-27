@@ -11,18 +11,19 @@
   ],
   "tasks": [
     {
-      "id": "t1",
-      "listId": "list-1",
-      "title": "Купить хлеб",
-      "done": false,
-      "subtasks": []
-    },
-    {
       "listId": "list-1",
       "title": "gagag",
       "done": false,
       "subtasks": [],
-      "id": "f0xwdM3"
+      "id": "f0xwdM3",
+      "description": ""
+    },
+    {
+      "listId": "list-1",
+      "title": "dsas",
+      "done": true,
+      "subtasks": [],
+      "id": "9xWi-Iy"
     }
   ]
 }

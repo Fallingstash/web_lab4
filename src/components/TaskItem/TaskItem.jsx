@@ -26,8 +26,9 @@ function TaskItem({ task, listId }) {
     const command = {
       label: `Удаление задачи "${task.title}"`,
       do: { endpoint: 'deleteTask', arg: { id: task.id, listId } },
-      // Для отмены удаления нам нужно создать задачу заново (POST) со всеми её полями
-      undo: { endpoint: 'addTask', arg: task } 
+      undo: { endpoint: 'addTask', arg: task },
+      successMessage: `Задача "${task.title}" удалена`, // <-- Добавили текст
+      notificationType: 'delete' // <-- Указываем тип, чтобы в компоненте Notifications появилась кнопка "Отменить"
     };
     dispatch(executeCommand(command));
   };
