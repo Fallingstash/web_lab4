@@ -2,7 +2,7 @@ import { Link, Outlet } from 'react-router';
 import { useTheme } from '../../state/ThemeContext';
 import { useTodos } from '../../state/TodoContext';
 import styles from './Layout.module.css';
-import { useGetListsQuery } from '../api/apiSlice'; // Импортируем хук
+import { useGetListsQuery } from '../../api/apiSlice'; // Импортируем хук
 
 
 function Layout() {
