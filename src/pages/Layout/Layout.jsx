@@ -2,18 +2,35 @@ import { Link, Outlet } from 'react-router';
 import { useTheme } from '../../state/ThemeContext';
 import { useTodos } from '../../state/TodoContext';
 import styles from './Layout.module.css';
+import { useGetListsQuery } from '../api/apiSlice'; // Импортируем хук
+
 
 function Layout() {
-  const { state } = useTodos();
+  const { data: lists = [], isLoading, isError, refetch } = useGetListsQuery();
 
   const { theme, toggleTheme } = useTheme();
 
+  if (isLoading) return <div style={{ padding: '20px' }}>Загрузка списков...</div>;
+
+  if (isError) return (
+    <div style={{ padding: '20px', color: 'red' }}>
+      Не удалось загрузить списки. 
+      <button onClick={refetch} style={{ marginLeft: '10px' }}>Повторить</button>
+    </div>
+  );
+
+
   return (
-    <div className={styles.appLayout}>
-      <aside className={styles.sidebar}>
+    <div className="app-layout">
+      <aside className="sidebar">
+        <button onClick={toggleTheme} style={{ marginBottom: '20px', width: '100%' }}>
+          {theme === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема'}
+        </button>
+
         <h2>Списки</h2>
         <ul>
-          {state.lists.map(list => (
+          {/* Теперь мы рендерим lists из RTK Query */}
+          {lists.map(list => (
             <li key={list.id}>
               <Link to={`/lists/${list.id}`}>{list.title}</Link>
             </li>
@@ -21,16 +38,14 @@ function Layout() {
         </ul>
       </aside>
 
-      <main className={styles.mainContent}>
-        <div className={styles.contentWrapper}>
+      <main className="main-content">
+        <div className="content-wrapper">
           <Outlet />
         </div>
       </main>
-        <button className={styles.themeToggle} onClick={toggleTheme}>
-          {theme === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема'}
-        </button>
     </div>
   );
 }
+
 
 export default Layout;

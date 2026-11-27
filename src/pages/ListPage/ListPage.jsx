@@ -1,37 +1,49 @@
 import { useParams, useSearchParams } from 'react-router';
-import { useTodos } from '../../state/TodoContext';
+import { useState } from 'react';
+import { useDebounce } from '../../hooks/useDebounce';
+import { useGetTasksQuery, useGetListsQuery } from '../../api/apiSlice'; // Берем оба хука
 import TaskList from '../../components/TaskList/TaskList';
 import AddTaskForm from '../../components/AddTaskForm/AddTaskForm';
-import { useState } from 'react'; // Добавили useState
-import { useDebounce } from '../../hooks/useDebounce'; // Импортируем хук
 import styles from './ListPage.module.css';
 
 function ListPage() {
-  // Достаем ID списка из адресной строки
   const { listId } = useParams(); 
-  const { state } = useTodos();
-
+  
+  // 1. СНАЧАЛА ВЫЗЫВАЕМ ВСЕ ХУКИ (до любых return)
+  const { data: tasks = [], isLoading: isTasksLoading, isError: isTasksError, refetch: refetchTasks } = useGetTasksQuery(listId);
+  const { data: lists = [], isLoading: isListsLoading } = useGetListsQuery(); // Нужны для заголовка
+  
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentFilter = searchParams.get('filter') || 'all'
-
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearch = useDebounce(searchQuery, 300);
-  
-  // Находим нужный список по ID
-  const currentList = state.lists.find(l => l.id === listId);
-  
-  // Если списка нет — показываем ошибку
-  if (!currentList) return <h2>Список не найден</h2>;
-  
-  // Фильтруем задачи: оставляем только те, что относятся к этому списку
-  const tasksForList = state.tasks.filter(t => t.listId === listId);
 
-  let filteredTasks = tasksForList;
+  const currentFilter = searchParams.get('filter') || 'all';
+
+  // 2. ТЕПЕРЬ МОЖЕМ ДЕЛАТЬ ПРОВЕРКИ
+  if (isTasksLoading || isListsLoading) {
+    return <div style={{ padding: '20px' }}>Загрузка...</div>;
+  }
+
+  if (isTasksError) {
+    return (
+      <div style={{ padding: '20px', color: 'red' }}>
+        Не удалось загрузить задачи. 
+        <button onClick={refetchTasks} style={{ marginLeft: '10px' }}>Повторить</button>
+      </div>
+    );
+  }
+
+  // Ищем текущий список для заголовка (теперь из lists)
+  const currentList = lists.find(l => l.id === listId);
+  if (!currentList) return <h2>Список не найден</h2>;
+
+  // 3. ФИЛЬТРУЕМ ЗАДАЧИ (tasks уже отфильтрованы сервером по listId!)
+  let filteredTasks = tasks; // Берем напрямую из RTK Query
 
   if (currentFilter === 'active') {
-    filteredTasks = tasksForList.filter(t => !t.done);
+    filteredTasks = filteredTasks.filter(t => !t.done);
   } else if (currentFilter === 'completed') {
-    filteredTasks = tasksForList.filter(t => t.done);
+    filteredTasks = filteredTasks.filter(t => t.done);
   }
 
   if (debouncedSearch.trim()) {
@@ -42,7 +54,6 @@ function ListPage() {
 
   return (
     <div>
-      {/* Поле поиска */}
       <div className={styles.searchSection}>
         <input 
           type="search"
@@ -55,9 +66,9 @@ function ListPage() {
       <h1>{currentList.title}</h1>
 
       <div className={styles.formSection}>
-        <AddTaskForm listId={listId}/>
+        {/* ВАЖНО: Форма все еще использует старый dispatch, мы это исправим на следующем шаге */}
+        <AddTaskForm listId={listId}/> 
       </div>
-
 
       <div className={styles.filterButtons}>
         <button onClick={() => setSearchParams({ filter: 'all' })}>Все</button>
@@ -65,7 +76,6 @@ function ListPage() {
         <button onClick={() => setSearchParams({ filter: 'completed' })}>Выполненные</button>
       </div>
 
-      {/* Обработка пустого результата поиска */}
       {filteredTasks.length === 0 && debouncedSearch.trim() !== '' ? (
         <div className={styles.noResults}>
           <p>По запросу "{debouncedSearch}" ничего не найдено</p>
