@@ -5,6 +5,8 @@ import { useGetTasksQuery, useGetListsQuery } from '../../api/apiSlice'; // Бе
 import TaskList from '../../components/TaskList/TaskList';
 import AddTaskForm from '../../components/AddTaskForm/AddTaskForm';
 import styles from './ListPage.module.css';
+import HistoryControls from '../../components/HistoryControls/HistoryControls';
+
 
 function ListPage() {
   const { listId } = useParams(); 
@@ -24,7 +26,7 @@ function ListPage() {
     return <div style={{ padding: '20px' }}>Загрузка...</div>;
   }
 
-  if (isTasksError) {
+  if (isTasksError && tasks.length === 0) {
     return (
       <div style={{ padding: '20px', color: 'red' }}>
         Не удалось загрузить задачи. 
@@ -84,6 +86,8 @@ function ListPage() {
       ) : (
         <TaskList tasks={filteredTasks} listId={listId} />
       )}
+    <HistoryControls>
+    </HistoryControls>
     </div>
   );
 }

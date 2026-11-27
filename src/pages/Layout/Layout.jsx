@@ -3,6 +3,7 @@ import { useTheme } from '../../state/ThemeContext';
 import { useTodos } from '../../state/TodoContext';
 import styles from './Layout.module.css';
 import { useGetListsQuery } from '../../api/apiSlice'; // Импортируем хук
+import HistoryControls from '../../components/HistoryControls/HistoryControls';
 
 
 function Layout() {
@@ -26,6 +27,7 @@ function Layout() {
         <button onClick={toggleTheme} style={{ marginBottom: '20px', width: '100%' }}>
           {theme === 'dark' ? '☀️ Светлая тема' : '🌙 Тёмная тема'}
         </button>
+
 
         <h2>Списки</h2>
         <ul>

@@ -1,22 +1,36 @@
 import { Link } from 'react-router'; // Импортируем Link
 import styles from './TaskItem.module.css';
+import { executeCommand } from '../../features/history/historyThunks';
+import { useDispatch } from 'react-redux';
+
 import { useUpdateTaskMutation, useDeleteTaskMutation } from '../../api/apiSlice';
 
-function TaskItem({ task, listId }) { // Добавили listId для ссылки
-
-  const [updateTask] = useUpdateTaskMutation();
-  const [deleteTask] = useDeleteTaskMutation();
+function TaskItem({ task, listId }) {
+  const dispatch = useDispatch();
+  // Мутации больше не вызываем напрямую для UI, они будут вызываться внутри санка!
+  // Но хуки нам все равно нужны для optimistic updates. Оставляем их.
 
   const handleToggle = (e) => {
-    updateTask({ id: task.id, changes: {done: !task.done} });
-    e.preventDefault(); // Чтобы клик по чекбоксу не открывал ссылку
+    e.preventDefault(); 
+    // Создаем команду
+    const command = {
+      label: `Отметка задачи "${task.title}"`,
+      do: { endpoint: 'updateTask', arg: { id: task.id, listId, changes: { done: !task.done } } },
+      undo: { endpoint: 'updateTask', arg: { id: task.id, listId, changes: { done: task.done } } }
+    };
+    dispatch(executeCommand(command));
   };
 
   const handleDelete = (e) => {
     e.stopPropagation(); 
-    deleteTask(task.id);
+    const command = {
+      label: `Удаление задачи "${task.title}"`,
+      do: { endpoint: 'deleteTask', arg: { id: task.id, listId } },
+      // Для отмены удаления нам нужно создать задачу заново (POST) со всеми её полями
+      undo: { endpoint: 'addTask', arg: task } 
     };
-
+    dispatch(executeCommand(command));
+  };
   // Считаем прогресс
   const total = task.subtasks ? task.subtasks.length : 0;
   const done = task.subtasks ? task.subtasks.filter(st => st.done).length : 0;

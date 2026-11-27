@@ -1,0 +1,60 @@
+import { apiSlice } from '../../api/apiSlice';
+import { commandAdded, undone, redone } from './historySlice';
+import { notificationAdded } from '../ui/uiSlice';
+
+// 1. Выполнение новой команды
+export const executeCommand = (command) => async (dispatch) => {
+  try {
+    // Отправляем прямой запрос на сервер и ждем ответа
+    await dispatch(
+      apiSlice.endpoints[command.do.endpoint].initiate(command.do.arg, { forceRefetch: true })
+    ).unwrap();
+    
+    // Если сервер ответил "ОК", добавляем в историю
+    dispatch(commandAdded(command));
+  } catch (error) {
+    dispatch(notificationAdded('Не удалось выполнить операцию', { type: 'error' }));
+  }
+};
+
+// 2. Отмена последней команды
+export const undoCommand = () => async (dispatch, getState) => {
+  const state = getState();
+  const past = state.history.past;
+  if (past.length === 0) return; // Нечего отменять
+
+  const lastCommand = past[past.length - 1];
+
+  try {
+    // Выполняем обратный запрос (undo)
+    await dispatch(
+      apiSlice.endpoints[lastCommand.undo.endpoint].initiate(lastCommand.undo.arg, { forceRefetch: true })
+    ).unwrap();
+    
+    // Если успех — переносим команду из past в future
+    dispatch(undone());
+  } catch (error) {
+    dispatch(notificationAdded('Не удалось отменить операцию', { type: 'error' }));
+  }
+};
+
+// 3. Повтор отмененной команды
+export const redoCommand = () => async (dispatch, getState) => {
+  const state = getState();
+  const future = state.history.future;
+  if (future.length === 0) return; // Нечего повторять
+
+  const nextCommand = future[future.length - 1];
+
+  try {
+    // Выполняем прямой запрос (do)
+    await dispatch(
+      apiSlice.endpoints[nextCommand.do.endpoint].initiate(nextCommand.do.arg, { forceRefetch: true })
+    ).unwrap();
+    
+    // Если успех — переносим команду из future в past
+    dispatch(redone());
+  } catch (error) {
+    dispatch(notificationAdded('Не удалось повторить операцию', { type: 'error' }));
+  }
+};
