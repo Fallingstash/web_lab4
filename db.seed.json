@@ -1,22 +1,28 @@
 {
   "lists": [
-    { "id": "list-1", "title": "Входящие" },
-    { "id": "list-2", "title": "Работа" }
+    {
+      "id": "list-1",
+      "title": "Входящие"
+    },
+    {
+      "id": "list-2",
+      "title": "Работа"
+    }
   ],
   "tasks": [
-    { 
-      "id": "t1", 
-      "listId": "list-1", 
-      "title": "Купить хлеб", 
-      "done": false, 
-      "subtasks": [] 
+    {
+      "id": "t1",
+      "listId": "list-1",
+      "title": "Купить хлеб",
+      "done": false,
+      "subtasks": []
     },
-    { 
-      "id": "t2", 
-      "listId": "list-2", 
-      "title": "Сдать отчет", 
-      "done": false, 
-      "subtasks": [{ "id": "st1", "title": "Собрать цифры", "done": false }] 
+    {
+      "listId": "list-1",
+      "title": "gagag",
+      "done": false,
+      "subtasks": [],
+      "id": "f0xwdM3"
     }
   ]
 }

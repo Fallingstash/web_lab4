@@ -1,19 +1,21 @@
 import { Link } from 'react-router'; // Импортируем Link
-import { useTodos } from '../../state/TodoContext';
 import styles from './TaskItem.module.css';
+import { useUpdateTaskMutation, useDeleteTaskMutation } from '../../api/apiSlice';
 
 function TaskItem({ task, listId }) { // Добавили listId для ссылки
-  const { dispatch } = useTodos();
+
+  const [updateTask] = useUpdateTaskMutation();
+  const [deleteTask] = useDeleteTaskMutation();
 
   const handleToggle = (e) => {
+    updateTask({ id: task.id, changes: {done: !task.done} });
     e.preventDefault(); // Чтобы клик по чекбоксу не открывал ссылку
-    dispatch({ type: 'task/toggled', payload: task.id });
   };
 
   const handleDelete = (e) => {
     e.stopPropagation(); 
-    dispatch({ type: 'task/removed', payload: task.id });
-  };
+    deleteTask(task.id);
+    };
 
   // Считаем прогресс
   const total = task.subtasks ? task.subtasks.length : 0;

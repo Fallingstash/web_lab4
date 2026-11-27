@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { useTodos } from '../../state/TodoContext';
 import styles from './AddTaskForm.module.css';
+import { useAddTaskMutation } from '../../api/apiSlice';
 
 function AddTaskForm({ listId }) {
   const [taskName, setTaskName] = useState("");
-  const { dispatch } = useTodos();
-  
-  const handleSubmit = (event) => {
+
+  const [addTask, { isLoading }] = useAddTaskMutation(); 
+
+  const handleSubmit = async (event) => {
     event.preventDefault(); 
     
     // Проверяем: если пустая строка или пробелы — выходим
@@ -14,18 +15,24 @@ function AddTaskForm({ listId }) {
         return; 
     }
     
-    // КРИЧИМ ДИСПЕТЧЕРУ: "Добавь задачу!"
-    dispatch({ 
-      type: 'task/added', 
-      payload: { 
-        id: crypto.randomUUID(), // Важно: ID создается ЗДЕСЬ, а не в редьюсере!
-        listId: listId,
-        title: taskName, 
-        done: false 
-      } 
-    });
+    const newTask = {
+      id: crypto.randomUUID,
+      listId: listId,
+      title: taskName.trim(),
+      done: false,
+      subtasks: []
+    }
+
+    try {
+      await addTask(newTask).unwrap(); 
     
-    setTaskName("");
+      setTaskName("");
+
+
+    } catch (error) {
+      console.error("Ошибка при добавлении", error);
+      alert('Не удалось добавить задачу');
+    }
   };
 
   return (
@@ -36,7 +43,7 @@ function AddTaskForm({ listId }) {
         onChange={(e) => setTaskName(e.target.value)} 
         placeholder="Новая задача..."
       />
-      <button type="submit">Добавить</button>
+      <button type="submit" disabled={isLoading}> {isLoading ? "Добавление.." : "Добавить"} </button>
     </form>
   );
 }
