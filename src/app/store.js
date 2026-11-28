@@ -1,7 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { apiSlice } from '../api/apiSlice';
-import historyReducer from '../features/history/historySlice';
-import uiReducer from '../features/ui/uiSlice';
+import historyReducer from '../features/history/historySlice.js';
+import uiReducer from '../features/ui/uiSlice.js/index.js';
 
 export const store = configureStore({
   reducer: {

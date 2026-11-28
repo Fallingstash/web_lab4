@@ -1,6 +1,6 @@
-import { apiSlice } from '../../api/apiSlice';
-import { commandAdded, undone, redone } from './historySlice';
-import { notificationAdded } from '../ui/uiSlice';
+import { apiSlice } from '../../api/apiSlice.js';
+import { commandAdded, undone, redone } from './historySlice.js';
+import { notificationAdded } from '../ui/uiSlice.js/index.js';
 
 export const executeCommand = (command) => async (dispatch) => {
   try {
